@@ -8,6 +8,14 @@ import {
 	ProjectsSection,
 	SkillsSection,
 } from "@/widgets";
+import { getEntry } from "astro:content";
+
+const aboutData = await getEntry("about", "about");
+const projectsData = await getEntry("projects", "projects");
+const skillsData = await getEntry("skills", "skills");
+
+if ([aboutData, projectsData, skillsData].some((i) => !i))
+	throw new Error("Секций не найдено каких-то");
 ---
 
 <html lang="ru">
@@ -22,9 +30,9 @@ import {
 		<Header />
 		<main class="flex flex-col gap-y-16 md:gap-y-32">
 			<HeroSection />
-			<AboutSection />
-			<ProjectsSection />
-			<SkillsSection />
+			<AboutSection {...aboutData.data} />
+			<ProjectsSection {...projectsData.data} />
+			<SkillsSection {...skillsData.data} />
 		</main>
 		<Footer />
 	</body>

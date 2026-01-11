@@ -12,16 +12,40 @@ import { StatCard } from "./stat-card";
 import { TechRotating } from "./tech-rotating";
 import { TypingTitle } from "./typing-title";
 import { ButtonsGroup } from "./buttons-group";
+import { getEntry } from "astro:content";
 
-const TYPING_TEXTS = ["Превращаю идеи в код", "Frontend как искусство"];
-const TECH_STACK = ["React", "TypeScript", "Astro", "Node.js", "Next.js"];
+const heroEntry = await getEntry("hero", "hero");
+if (!heroEntry) {
+  throw new Error(
+    'Секция "hero" не найдена в коллекции landing. Проверьте файл hero.md и поле sectionId.',
+  );
+}
+const {
+  order,
+  primaryButtonLink,
+  primaryButtonText,
+  secondaryButtonLink,
+  secondaryButtonText,
+  sectionId,
+  title,
+  badgeText,
+  stats,
+  techStack,
+  typingTexts,
+} = heroEntry.data;
 
-const STATS = [
-  { icon: Code, value: "50+", label: "Проектов" },
-  { icon: Cpu, value: "5+", label: "Лет опыта" },
-  { icon: Zap, value: "99%", label: "Satisfaction" },
-  { icon: Sparkles, value: "∞", label: "Идей" },
-] as const;
+const ICON_MAP = {
+  Code: Code,
+  Cpu: Cpu,
+  Zap: Zap,
+  Sparkles: Sparkles,
+};
+
+const STATS =
+  stats?.map((stat) => ({
+    ...stat,
+    icon: ICON_MAP[stat.iconName],
+  })) || [];
 
 const DECORATIVE_DOTS = [
   { position: "top-1/4 left-1/4", size: "w-2 h-2", delay: "" },
@@ -46,7 +70,7 @@ const FLOATING_ICONS = [
 ---
 
 <Section
-  id="hero"
+  id={sectionId}
   className="relative min-h-screen flex items-center justify-center overflow-hidden"
 >
   {/* Градиентный фон */}
@@ -57,13 +81,13 @@ const FLOATING_ICONS = [
 
   {/* Основной контент */}
   <Container centered className="relative z-10 text-center">
-    <SectionBadge> Доступен для новых проектов </SectionBadge>
+    <SectionBadge>{badgeText}</SectionBadge>
 
     {/* Заголовок */}
-    <TypingTitle texts={TYPING_TEXTS} client:load />
+    <TypingTitle texts={typingTexts || []} client:load />
 
     {/* Подзаголовок с технологией */}
-    <TechRotating techStack={TECH_STACK} client:load />
+    <TechRotating techStack={techStack || []} client:load />
 
     {/* Статистика */}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
@@ -71,7 +95,16 @@ const FLOATING_ICONS = [
     </div>
 
     {/* Кнопки */}
-    <ButtonsGroup />
+    <ButtonsGroup
+      primaryButton={{
+        link: primaryButtonLink || "",
+        text: primaryButtonText || "",
+      }}
+      outlineButton={{
+        link: secondaryButtonLink || "",
+        text: secondaryButtonText || "",
+      }}
+    />
     {/* Индикатор прокрутки */}
     <ScrollIndicator className="absolute left-1/2 -translate-x-1/2" />
   </Container>
